@@ -1,7 +1,7 @@
 {
   "id": "quick-plot",
   "name": "Quick Plot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.4.0",
   "description": "Draw plots from plain math using code blocks: curves like x^2x or \\frac{1}{x}, 3D surfaces and vector fields.",
   "author": "Will Kelly",

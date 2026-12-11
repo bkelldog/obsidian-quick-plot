@@ -1,6 +1,6 @@
 {
   "name": "quick-plot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Quartz plugin: draws plot code blocks as static SVG, from 2D curves to 3D surfaces and vector fields.",
   "type": "module",
   "license": "MIT",
@@ -11,7 +11,12 @@
     "url": "https://github.com/bkelldog/obsidian-quick-plot",
     "directory": "quartz"
   },
-  "keywords": ["quartz", "quartz-plugin", "plot", "math"],
+  "keywords": [
+    "quartz",
+    "quartz-plugin",
+    "plot",
+    "math"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -21,7 +26,9 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "quartz": {
     "name": "quick-plot",
     "displayName": "Quick Plot",
@@ -36,7 +43,10 @@
     "optionSchema": {
       "gradient": {
         "type": "enum",
-        "values": ["viridis", "ink"]
+        "values": [
+          "viridis",
+          "ink"
+        ]
       }
     }
   }

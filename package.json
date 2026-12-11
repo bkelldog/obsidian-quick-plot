@@ -1,6 +1,6 @@
 {
   "name": "quick-plot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Obsidian plugin, and Quartz remark plugin, that draws plot code blocks as static SVG: 2D curves, 3D surfaces and vector fields from plain math.",
   "private": true,
   "type": "module",
