@@ -27,6 +27,16 @@ jobs:
       - run: npm test
       - run: npm run build
 
+      # Quartz installs the plugin from the committed quartz/dist/, so it must
+      # match the source. If this fails, run npm run build and commit quartz/dist.
+      - name: Check quartz/dist is up to date
+        run: |
+          if [ -n "$(git status --porcelain quartz/dist)" ]; then
+            git status --short quartz/dist
+            echo "::error::quartz/dist is out of date with the source. Run npm run build and commit quartz/dist."
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: quick-plot-${{ github.sha }}

@@ -30,8 +30,9 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           manifest=$(node -p "require('./manifest.json').version")
           package=$(node -p "require('./package.json').version")
-          if [ "$tag" != "$manifest" ] || [ "$tag" != "$package" ]; then
-            echo "::error::Tag $tag doesn't match manifest.json ($manifest) and package.json ($package). Use npm version to make releases."
+          quartz=$(node -p "require('./quartz/package.json').version")
+          if [ "$tag" != "$manifest" ] || [ "$tag" != "$package" ] || [ "$tag" != "$quartz" ]; then
+            echo "::error::Tag $tag doesn't match manifest.json ($manifest), package.json ($package) and quartz/package.json ($quartz). Use npm version to make releases."
             exit 1
           fi
 
@@ -39,6 +40,13 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+      - name: Check quartz/dist is up to date
+        run: |
+          if [ -n "$(git status --porcelain quartz/dist)" ]; then
+            echo "::error::quartz/dist at this tag doesn't match the source, so Quartz sites would install a stale plugin. Run npm run build, commit, and tag again."
+            exit 1
+          fi
 
       - name: Publish the release
         env:

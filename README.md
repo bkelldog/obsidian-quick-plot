@@ -44,9 +44,17 @@ ylabel: amplitude
 ```
 ````
 
-## Install
+## Install in Obsidian
 
-### From a release
+### With BRAT (recommended)
+
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) installs plugins from
+GitHub releases and keeps them up to date. Install BRAT from Obsidian's
+community plugins, then run **BRAT: Add a beta plugin for testing** and enter
+`bkelldog/obsidian-quick-plot`. BRAT installs the latest release and updates
+it when a new one is published.
+
+### From a release, by hand
 
 Download `main.js`, `manifest.json` and `styles.css` from the
 [latest release](../../releases/latest), put them in
@@ -69,18 +77,32 @@ After changing the code, run both again, then reload Obsidian (or turn the
 plugin off and on). For live development, `npm run dev` rebuilds `build/` on
 every change.
 
-## On a Quartz site
+## Install on a Quartz site
 
-`src/quartz/remark.ts` is a remark plugin that draws `plot` blocks when a
-Quartz site is built. To use it, copy `src/core/` and `src/quartz/remark.ts`
-into the Quartz checkout (keeping `remark.ts` next to a `core/` folder, as
-here) and add `remarkQuickPlot` to Quartz's markdown plugins. The site build
-should pin a commit or release of this repository, so a change here reaches
-the site only when the pin is moved.
+The `quartz/` folder is a Quartz 5 plugin, already built, so Quartz installs
+it straight from this repository. Add it to the `plugins:` list in
+`quartz.config.yaml`, first among the transformers:
 
-On a site, colours by value (a single surface, contour lines, a vector
-field's arrows) use the "ink" scale, from the knowledge base's theme, rather
-than Obsidian's viridis.
+```yaml
+plugins:
+  - source:
+      repo: github:bkelldog/obsidian-quick-plot
+      subdir: quartz
+      ref: 0.2.0          # a release tag, so the site changes only when you move it
+      name: quick-plot
+    enabled: true
+    options:
+      gradient: ink       # or viridis, the default
+```
+
+It draws every `plot` block as static SVG when the site is built and adds the
+few styles plots need, using Quartz's theme colours. The `gradient` option
+picks the scale for colouring by value (a single surface, contour lines, a
+vector field's arrows): `viridis`, as in Obsidian, or `ink`, from the
+knowledge base's theme.
+
+To use the remark plugin some other way, `quartz/dist/index.js` also exports
+`remarkQuickPlot` and `plotHtml`.
 
 ## Development
 
@@ -90,8 +112,13 @@ npm run samples   # renders test/out/index.html, light and dark, to check by eye
 npm run typecheck
 ```
 
+`npm run build` builds both plugins: the Obsidian one into `build/`, and the
+Quartz one into `quartz/dist/`. Commit `quartz/dist/` with your source
+changes, since that's what Quartz installs.
+
 Every push and pull request runs the typecheck, the tests and the build on
-GitHub Actions (`.github/workflows/ci.yml`).
+GitHub Actions (`.github/workflows/ci.yml`), and fails if the committed
+`quartz/dist/` doesn't match the source.
 
 ## Releasing
 
@@ -102,12 +129,13 @@ npm version 0.2.0    # or: npm version patch / minor
 git push --follow-tags
 ```
 
-`npm version` sets the version in `package.json`, `manifest.json` and
-`versions.json`, commits, and tags the commit `0.2.0` (no leading `v`, as
-Obsidian expects). Pushing the tag runs `.github/workflows/release.yml`,
-which checks the tag matches `manifest.json`, runs the tests, builds, and
-publishes a GitHub release with `main.js`, `manifest.json` and `styles.css`
-attached. If `minAppVersion` changes, change it in `manifest.json` before
+`npm version` sets the version in `package.json`, `manifest.json`,
+`quartz/package.json` and `versions.json`, commits, and tags the commit
+`0.2.0` (no leading `v`, as Obsidian expects). Pushing the tag runs
+`.github/workflows/release.yml`, which checks the tag matches every version,
+runs the tests, builds, and publishes a GitHub release with `main.js`,
+`manifest.json` and `styles.css` attached. BRAT picks up the release; a
+Quartz site picks it up when its `ref:` is moved to the new tag. If `minAppVersion` changes, change it in `manifest.json` before
 running `npm version`.
 
 ## How it works
@@ -122,7 +150,7 @@ plot block ─► extract ─► normalize + parse ─► compile ─► sample 
 
 Everything that turns a block into SVG is in `src/core/`, which has no
 Obsidian or DOM code, so `renderPlot` runs in Obsidian (`src/main.ts`) and in
-Node when a Quartz site is built (`src/quartz/remark.ts`). See
+Node when a Quartz site is built (`src/quartz/plugin.ts`). See
 **[how the code is laid out](docs/architecture.md)** for a map of every file,
 by folder, with what each one does.
 

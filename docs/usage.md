@@ -591,9 +591,10 @@ y: -2 to 2
 ```
 
 The surface is shaded and coloured by height, from violet at the bottom to
-yellow at the top, inside a box with gridded back walls. (On a Quartz site
-built with Quick Plot, the scale is "ink" instead: tan through red to orange
-on light pages, and gray through red to cream on dark ones.)
+yellow at the top, inside a box with gridded back walls. (A Quartz site can
+use the "ink" scale instead, with the plugin's `gradient: ink` option: tan
+through red to orange on light pages, and gray through red to cream on dark
+ones.)
 
 ### Choosing the two variables
 

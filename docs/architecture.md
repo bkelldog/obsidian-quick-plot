@@ -1,6 +1,6 @@
 # Quick Plot: how the code is laid out
 
-Everything that turns a ```plot block into an SVG is in `src/core/`. It touches neither the DOM nor Obsidian, so the same code runs in the Obsidian plugin (`src/main.ts`) and when a Quartz site is built (`src/quartz/remark.ts`). Each file opens with a comment saying what it's for; this page gathers those comments into one map.
+Everything that turns a ```plot block into an SVG is in `src/core/`. It touches neither the DOM nor Obsidian, so the same code runs in the Obsidian plugin (`src/main.ts`) and when a Quartz site is built (`src/quartz/plugin.ts`). Each file opens with a comment saying what it's for; this page gathers those comments into one map.
 
 A block goes through these stages:
 
@@ -152,11 +152,14 @@ A spec to a 3D scene of faces, lines and markers, painted back to front inside a
 | `svg3d.ts` | Assembles a 3D plot's SVG: the title and legend at the top, then the box's walls, the scene of surfaces, curves and markers, and the axes. |
 | `vec.ts` | 3D vectors for the 3D renderer. |
 
-## The Quartz adapter: `src/quartz/`
+## The Quartz plugin: `src/quartz/`
+
+Built by `npm run build` into `quartz/dist/`, which is committed: `quartz/` is the package a Quartz site installs from this repo, with its manifest in `quartz/package.json`.
 
 | File | What it does |
 |---|---|
-| `remark.ts` | A remark plugin that draws ```plot code blocks as static SVG when a Quartz site is built. A site build copies `src/core/` and this file into its Quartz checkout and adds `remarkQuickPlot` to Quartz's markdown plugins. |
+| `plugin.ts` | The Quartz transformer: adds the remark plugin with the site's options (`gradient`) and the styles plots need, in Quartz's theme colours. |
+| `remark.ts` | The remark plugin: draws ```plot code blocks as static SVG when a Quartz site is built, replacing each block with raw HTML and reporting bad lines to the build log. |
 
 ## Tests
 

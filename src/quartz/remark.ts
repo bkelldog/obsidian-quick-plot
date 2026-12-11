@@ -1,21 +1,24 @@
-// The Quartz side of Quick Plot: a remark plugin that draws ```plot code
-// blocks as static SVG when a Quartz site is built, the way the Obsidian
-// plugin draws them in a note. Replaces each block's mdast `code` node with
-// raw HTML, which Quartz passes through to the page. Colours by value use
-// the "ink" scale, from the knowledge base's theme.
-//
-// A site build copies src/core/ and this file into its Quartz checkout and
-// adds remarkQuickPlot to Quartz's markdown plugins; Quartz provides
-// unist-util-visit.
+// The remark plugin behind Quick Plot's Quartz plugin (plugin.ts): draws
+// ```plot code blocks as static SVG when a Quartz site is built, the way the
+// Obsidian plugin draws them in a note. Replaces each block's mdast `code`
+// node with raw HTML, which Quartz passes through to the page.
 
 import { visit } from "unist-util-visit"
 import { type Problem, renderPlot } from "../core/index.ts"
+import type { GradientName } from "../core/style/heightmap.ts"
+
+export interface RemarkQuickPlotOptions {
+  /** The scale for colouring by value: "viridis" (the default) or "ink". */
+  gradient?: GradientName
+}
 
 interface CodeNode {
   type: string
   lang?: string | null
   value: string
 }
+
+const GRADIENTS: GradientName[] = ["viridis", "ink"]
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 
@@ -25,10 +28,10 @@ function problemHtml(problem: Problem, cls: string): string {
   return `<div class="${cls}"><div>${esc(`Line ${problem.line}: ${problem.message}`)}</div>${caret}</div>`
 }
 
-export function plotHtml(source: string): { html: string; errors: string[] } {
+export function plotHtml(source: string, options: RemarkQuickPlotOptions = {}): { html: string; errors: string[] } {
   // Quartz pages are light unless its theme script says dark, so don't fall
   // back to the system setting the way a plain page would.
-  const result = renderPlot(source, { followSystemTheme: false, gradient: "ink" })
+  const result = renderPlot(source, { followSystemTheme: false, gradient: options.gradient ?? "viridis" })
   if (!result.ok) {
     return { html: `<div class="quick-plot">${problemHtml(result, "quick-plot-error")}</div>`, errors: [`Line ${result.line}: ${result.message}`] }
   }
@@ -38,11 +41,14 @@ export function plotHtml(source: string): { html: string; errors: string[] } {
   return { html: `<div class="quick-plot">${result.svg}${left}</div>`, errors: result.errors.map((p) => `Line ${p.line}: ${p.message}`) }
 }
 
-export function remarkQuickPlot() {
+export function remarkQuickPlot(options: RemarkQuickPlotOptions = {}) {
+  if (options.gradient !== undefined && !GRADIENTS.includes(options.gradient)) {
+    throw new Error(`Quick Plot: gradient must be ${GRADIENTS.map((g) => `"${g}"`).join(" or ")}, not ${JSON.stringify(options.gradient)}.`)
+  }
   return (tree: any, file: any) => {
     visit(tree, "code", (node: CodeNode) => {
       if (node.lang !== "plot") return
-      const { html, errors } = plotHtml(node.value)
+      const { html, errors } = plotHtml(node.value, options)
       for (const error of errors) console.warn(`Quick Plot: ${file.data?.slug ?? file.path}: ${error}`)
       const replaced = node as unknown as { type: string; value: string; lang?: unknown; meta?: unknown }
       replaced.type = "html"
